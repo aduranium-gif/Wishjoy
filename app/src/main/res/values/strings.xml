@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">WishJoy</string>
+    <!-- TEST ID: replace with your AdMob banner ad unit ID -->
+    <string name="banner_id">ca-app-pub-3940256099942544/6300978111</string>
+</resources>

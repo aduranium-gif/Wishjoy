@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WishJoy - Send festive wishes</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#fff7f2;color:#2b1b17;max-width:480px;margin:auto;padding:16px}
+h1{font-size:26px;margin-bottom:4px}p.sub{color:#7a625b;margin-bottom:16px}
+button{font:inherit;border:0;border-radius:12px;padding:12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{color:#fff;text-align:left;font-weight:600;min-height:92px}.tile span{display:block;font-size:32px}.tile small{display:block;font-weight:400}
+input{width:100%;font:inherit;padding:12px;border:1px solid #e3cfc6;border-radius:12px;margin:6px 0}
+.card{border-radius:20px;color:#fff;padding:28px 20px;text-align:center;margin:12px 0}
+.card .em{font-size:56px}.card p{font-size:20px;line-height:1.45;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin:8px 0}.row button{flex:1;background:#f1e2da}
+button.wa{background:#1faa53;color:#fff;font-weight:600;width:100%}
+.ad{border:2px dashed #cbb5ab;border-radius:12px;min-height:100px;display:flex;align-items:center;justify-content:center;color:#9a837a;font-size:13px;margin:14px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>WishJoy 🎉</h1><p class="sub">Pick an occasion and send your love</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<main id="wish" hidden>
+  <div class="row"><button id="back">← All occasions</button></div>
+  <div class="card" id="card"><div class="em" id="em"></div><p id="text"></p></div>
+  <input id="to" maxlength="30" placeholder="Their name (optional)">
+  <input id="from" maxlength="30" placeholder="Your name (optional)">
+  <div class="row"><button id="next">🔄 Another wish</button><button id="copy">📋 Copy</button></div>
+  <button class="wa" id="wa">Send on WhatsApp</button>
+  <div class="row"><button id="share">📤 Share on other apps</button></div>
+</main>
+
+<script>
+const O=[
+["christmas","Christmas","25 Dec","🎄","#b3202a",["Merry Christmas! May your home be full of warmth, laughter and good food.","Wishing you a Christmas as bright as your smile. 🎁","May this Christmas bring you peace, joy and everything you hoped for."]],
+["newyear","New Year","1 Jan","🎆","#2b2d77",["Happy New Year! May every day of it give you a reason to smile.","New year, new chances. I hope all of yours turn out beautifully. ✨","Here's to health, happiness and more time together this year."]],
+["rose","Rose Day","7 Feb","🌹","#c2185b",["A rose for you, because you make ordinary days bloom.","Happy Rose Day! You're the loveliest part of my garden.","This rose may fade, but what I feel for you won't."]],
+["propose","Propose Day","8 Feb","💍","#8e24aa",["I choose you today, and I'd choose you again tomorrow. Will you be mine?","Happy Propose Day! Want to share all your tomorrows with me?","I have one question and a full heart: will you walk through life with me?"]],
+["chocolate","Chocolate Day","9 Feb","🍫","#6d4c41",["Life is sweeter with you in it. Happy Chocolate Day!","I'd share my last piece of chocolate with you. That's love.","Sending you something sweet, though you're sweeter."]],
+["teddy","Teddy Day","10 Feb","🧸","#b5651d",["Here's a teddy to hug whenever I'm not around.","Happy Teddy Day! You're my favourite cuddle.","May this little bear remind you how much you're loved."]],
+["promise","Promise Day","11 Feb","🤝","#00796b",["I promise to listen, to laugh with you and to stay.","Happy Promise Day! I'll be there on the good days and the hard ones.","My promise: you'll never have to face things alone."]],
+["hug","Hug Day","12 Feb","🤗","#ef6c00",["Sending you the biggest, warmest hug. Happy Hug Day!","One hug from you fixes my whole day.","No words today, just a tight hug from me."]],
+["kiss","Kiss Day","13 Feb","💋","#d32f2f",["A sweet kiss to say you're mine and I'm yours.","Happy Kiss Day! Saving one just for you. 😘","Sealed with a kiss: I love you."]],
+["valentine","Valentine's Day","14 Feb","❤️","#ad1457",["Happy Valentine's Day! You're my today and all my tomorrows.","Of all the people in the world, my heart picked you.","Thank you for being my home. I love you."]]
+];
+const $=id=>document.getElementById(id);
+const app=window.Android;
+const ads=on=>app&&app.showAd(on);
+let cur,i=0;
+const clean=s=>(s||"").trim().slice(0,30);
+function message(){
+  const t=clean($("to").value),f=clean($("from").value);
+  return (t?"Dear "+t+",\n":"")+cur[5][i]+(f?"\n\nWith love, "+f:"");
+}
+// A link that opens this same wish on the recipient's phone (needs the app to be hosted)
+function link(){
+  if(!location.protocol.startsWith("http"))return "";
+  return location.origin+location.pathname+"#"+new URLSearchParams({o:cur[0],w:i,to:clean($("to").value),from:clean($("from").value)});
+}
+const full=()=>message()+(link()?"\n\n"+link():"");
+function draw(){$("text").textContent=message();$("em").textContent=cur[3];$("card").style.background=cur[4]}
+function show(id,w){
+  cur=O.find(o=>o[0]===id); if(!cur)return;
+  i=(Number.isInteger(w)&&cur[5][w])?w:0;
+  $("home").hidden=true;$("wish").hidden=false;draw();scrollTo(0,0);ads(true);
+}
+O.forEach(o=>{
+  const b=document.createElement("button");b.className="tile";b.style.background=o[4];
+  b.innerHTML="<span>"+o[3]+"</span>"+o[1]+"<small>"+o[2]+"</small>";
+  b.onclick=()=>{$("to").value=$("from").value="";show(o[0],0)};$("grid").append(b);
+});
+$("back").onclick=()=>{$("wish").hidden=true;$("home").hidden=false;ads(false);history.replaceState(null,"",location.pathname)};
+$("next").onclick=()=>{i=(i+1)%cur[5].length;draw()};
+$("to").oninput=$("from").oninput=draw;
+$("wa").onclick=()=>app?app.whatsapp(full()):window.open("https://wa.me/?text="+encodeURIComponent(full()),"_blank");
+async function copy(){
+  try{if(app)app.copy(full());else await navigator.clipboard.writeText(full());$("copy").textContent="✅ Copied"}
+  catch(e){$("copy").textContent="Press and hold the card"}
+  setTimeout(()=>$("copy").textContent="📋 Copy",1500);
+}
+$("copy").onclick=copy;
+$("share").onclick=()=>app?app.share(full()):navigator.share?navigator.share({text:full()}).catch(()=>{}):copy();
+window.goBack=()=>{if($("wish").hidden)return false;$("back").click();return true};
+const q=new URLSearchParams(location.hash.slice(1));
+if(q.get("o")){$("to").value=clean(q.get("to"));$("from").value=clean(q.get("from"));show(q.get("o"),Number(q.get("w")))}
+</script>
+</body>
+</html>
