@@ -52,8 +52,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onPause() { banner.pause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); banner.resume(); }
+    @Override protected void onPause() { web.evaluateJavascript("window.pauseSound&&pauseSound()", null); banner.pause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.evaluateJavascript("window.resumeSound&&resumeSound()", null); banner.resume(); }
     @Override protected void onDestroy() { banner.destroy(); web.destroy(); super.onDestroy(); }
 
     private void send(String text, String pkg) {

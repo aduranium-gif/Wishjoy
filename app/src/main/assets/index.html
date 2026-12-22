@@ -2,40 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WishJoy - Send festive wishes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Someone made a surprise for you 🎁">
+<meta property="og:description" content="Tap to open your WishJoy gift.">
+<title>WishJoy - Surprise wishes that feel real</title>
 <style>
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:#fff7f2;color:#2b1b17;max-width:480px;margin:auto;padding:16px}
-h1{font-size:26px;margin-bottom:4px}p.sub{color:#7a625b;margin-bottom:16px}
-button{font:inherit;border:0;border-radius:12px;padding:12px;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{color:#fff;text-align:left;font-weight:600;min-height:92px}.tile span{display:block;font-size:32px}.tile small{display:block;font-weight:400}
-input{width:100%;font:inherit;padding:12px;border:1px solid #e3cfc6;border-radius:12px;margin:6px 0}
-.card{border-radius:20px;color:#fff;padding:28px 20px;text-align:center;margin:12px 0}
-.card .em{font-size:56px}.card p{font-size:20px;line-height:1.45;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
-.row{display:flex;gap:8px;margin:8px 0}.row button{flex:1;background:#f1e2da}
-button.wa{background:#1faa53;color:#fff;font-weight:600;width:100%}
-.ad{border:2px dashed #cbb5ab;border-radius:12px;min-height:100px;display:flex;align-items:center;justify-content:center;color:#9a837a;font-size:13px;margin:14px 0}
-
-.stage{perspective:900px;margin:12px 0}
-.card{position:relative;overflow:hidden;border-radius:24px;padding:0;margin:0;min-height:520px;transform-style:preserve-3d;transition:transform .2s;box-shadow:0 18px 40px #0004;touch-action:pan-y}
-#scene{display:block;width:100%;height:320px}
-.card p{position:relative;z-index:2;margin:0;padding:16px 20px 24px;font-size:20px;text-shadow:0 2px 6px #0008}
-.open p{animation:rise 1s .5s both}.open #scene{animation:pop .8s cubic-bezier(.2,1.5,.4,1) both}
-#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#fx i{position:absolute;font-style:normal;top:-40px;animation:fall linear infinite}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#160f1f;color:#fff;max-width:480px;margin:auto;min-height:100vh}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+[hidden]{display:none!important}
+.pad{padding:20px 16px 40px}
+h1{font:700 34px/1.15 Georgia,serif;margin:14px 0 8px}h2{font:700 24px/1.25 Georgia,serif}
+.sub{color:#c9bdd6;line-height:1.5}
+.steps{display:flex;gap:8px;margin:18px 0;font-size:12px;color:#c9bdd6}.steps div{flex:1;background:#ffffff10;border-radius:14px;padding:10px;text-align:center}.steps b{display:block;font-size:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:20px;padding:8px 8px 12px;text-align:left;box-shadow:0 8px 20px #0006;transition:transform .15s}.tile:active{transform:scale(.96)}
+.tile svg{width:100%;height:130px;pointer-events:none}.tile b{display:block}.tile small{opacity:.8}
+.tile svg *{animation:none!important}
+input,textarea{width:100%;font:inherit;padding:14px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:14px;margin:6px 0}
+::placeholder{color:#b9adc6}
+.btn{display:block;width:100%;padding:15px;border-radius:30px;font-weight:700;margin:10px 0;background:#ffffff1f}
+.btn.main{background:#ffd54f;color:#2b1b17}.btn.wa{background:#1faa53}
+#play{position:fixed;inset:0;max-width:480px;margin:auto;overflow:hidden auto;z-index:10}
+.screen{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 20px 32px;animation:rise .7s both;text-shadow:0 2px 8px #0007}
+.screen .btn{text-shadow:none}
+#mute,#close{position:fixed;top:12px;z-index:20;width:42px;height:42px;border-radius:50%;background:#0006}
+#mute{right:max(12px,calc(50% - 228px))}#close{left:max(12px,calc(50% - 228px))}
+.art{width:100%;max-width:340px;height:320px;flex:none}
+.letter{background:#fffaf0;color:#3b2a22;text-shadow:none;border-radius:8px;padding:28px 22px;margin:18px 0;width:100%;font:19px/1.7 Georgia,serif;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 16px 40px #0007;animation:unfold .9s .2s both;transform-origin:top}
+.gift{position:relative;width:200px;height:170px;margin:60px 0 36px;animation:bob 2.4s ease-in-out infinite}
+.gift .box,.gift .top{position:absolute;background:linear-gradient(135deg,#fff3,#0002),#e8455f;border-radius:10px}
+.gift .box{inset:40px 10px 0}.gift .top{left:0;right:0;top:12px;height:42px;transition:.6s}
+.gift:after{content:"";position:absolute;left:88px;top:12px;bottom:0;width:24px;background:#ffd54f}
+.gift .bow{position:absolute;z-index:2;left:50px;top:-34px;font-size:80px;transition:.5s}
+.gift.go .top{transform:translateY(-90px) rotate(-18deg)}.gift.go .bow{transform:translateY(-140px) scale(1.6);opacity:0}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+.pick button{width:88px;height:88px;border-radius:50%;background:#ffffff26;font-size:42px;transition:.3s}
+.pick button.on{background:#fff;transform:scale(1.12);box-shadow:0 0 26px #ffe082}
+.big{font-size:130px;margin:20px 0;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .15s}
+.meter{width:80%;height:14px;border-radius:9px;background:#0005;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#ffd54f;transition:width .1s}
+.say{min-height:56px;font-size:19px;margin:14px 0}
+.pop{position:fixed;z-index:15;pointer-events:none;font-size:34px;animation:popup 1.2s ease-out forwards}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;max-width:480px;margin:auto}
+#fx i{position:absolute;font-style:normal;top:-40px;opacity:.8;animation:fall linear infinite}
 #fx.up i{top:auto;bottom:-40px;animation-name:float}
-#cover{position:absolute;inset:0;z-index:5;width:100%;border-radius:24px;color:#fff;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:inherit}
-#cover span{font-size:96px;animation:wiggle 1.4s infinite}
-#make{width:100%;background:#2b1b17;color:#fff;font-weight:600;margin:8px 0}
 svg *{transform-box:fill-box;transform-origin:center}
 .fly{animation:fly 6s linear infinite}.swing{animation:wiggle 2s ease-in-out infinite}.beat{animation:beat 1.1s infinite}
 .bob{animation:bob 2.4s ease-in-out infinite}.blink{animation:blink 1.2s infinite}
 .boom{animation:boom 1.8s ease-out infinite}.bloom{animation:bloom 1.6s cubic-bezier(.2,1.4,.4,1) both}
 .lid{animation:lid 1.4s .6s ease-out both}.hl{animation:hl 2s ease-in-out infinite alternate}.hr{animation:hr 2s ease-in-out infinite alternate}
-@keyframes fall{to{transform:translateY(600px) rotate(360deg)}}
-@keyframes float{to{transform:translateY(-600px) rotate(25deg);opacity:0}}
 @keyframes fly{from{transform:translateX(-200px)}to{transform:translateX(420px)}}
 @keyframes wiggle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.14)}}
@@ -47,31 +62,34 @@ svg *{transform-box:fill-box;transform-origin:center}
 @keyframes hl{to{transform:translateX(16px) rotate(6deg)}}@keyframes hr{to{transform:translateX(-16px) rotate(-6deg)}}
 @keyframes pop{from{transform:scale(.2);opacity:0}}@keyframes rise{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
-[hidden]{display:none!important}
+@keyframes unfold{from{transform:scaleY(.05);opacity:0}}
+@keyframes popup{0%{transform:translate(-50%,-50%) scale(.3)}30%{transform:translate(-50%,-70%) scale(1.4)}100%{transform:translate(-50%,-220%) scale(1);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
 </style>
 </head>
 <body>
-<main id="home">
-  <h1>WishJoy 🎉</h1><p class="sub">Pick an occasion and send your love</p>
+<main id="home" class="pad">
+  <h1>Surprise wishes that feel real 🎁</h1>
+  <p class="sub">Not just a text. Make a little journey with your own letter and send it as one link.</p>
+  <div class="steps"><div><b>🎀</b>They pull the bow</div><div><b>✨</b>Play a surprise</div><div><b>💌</b>Read your letter</div></div>
   <div class="grid" id="grid"></div>
 </main>
-
-<main id="wish" hidden>
-  <div class="row"><button id="back">← All occasions</button></div>
-  <div class="stage"><div class="card" id="card">
-    <svg id="scene" viewBox="0 0 320 320" aria-hidden="true"></svg><p id="text"></p><div id="fx"></div>
-    <button id="cover"><span id="em"></span>Tap to open your wish</button>
-  </div></div>
-  <button id="make" hidden>✨ Create your own wish</button>
-  <div id="editor">
-  <input id="to" maxlength="30" placeholder="Their name (optional)">
-  <input id="from" maxlength="30" placeholder="Your name (optional)">
-  <div class="row"><button id="next">🔄 Another wish</button><button id="copy">📋 Copy</button></div>
-  <button class="wa" id="wa">Send on WhatsApp</button>
-  <div class="row"><button id="share">📤 Share on other apps</button></div>
-  </div>
+<main id="edit" class="pad" hidden>
+  <button class="btn" id="back">← All occasions</button>
+  <h2 id="title"></h2><p class="sub" id="hint"></p>
+  <input id="to" maxlength="30" placeholder="Their name">
+  <input id="from" maxlength="30" placeholder="Your name">
+  <textarea id="msg" rows="5" maxlength="400"></textarea>
+  <button class="btn" id="next">🔄 Suggest another message</button>
+  <button class="btn main" id="preview">▶ Preview your gift</button>
+  <button class="btn wa" id="wa">Send on WhatsApp</button>
+  <button class="btn" id="share">📤 Share on other apps</button>
+  <button class="btn" id="copy">🔗 Copy link</button>
 </main>
-
+<div id="play" hidden>
+  <button id="close" aria-label="Close">✕</button><button id="mute" aria-label="Sound">🔊</button>
+  <div id="fx"></div><div class="screen" id="screen"></div>
+</div>
 <script>
 const O=[
 ["christmas","Christmas","25 Dec","🎄","#b3202a",["Merry Christmas! May your home be full of warmth, laughter and good food.","Wishing you a Christmas as bright as your smile. 🎁","May this Christmas bring you peace, joy and everything you hoped for."]],
@@ -86,8 +104,12 @@ const O=[
 ["valentine","Valentine's Day","14 Feb","❤️","#ad1457",["Happy Valentine's Day! You're my today and all my tomorrows.","Of all the people in the world, my heart picked you.","Thank you for being my home. I love you."]]
 ];
 const $=id=>document.getElementById(id);
-// Public web page that shared links open
+const app=window.Android;
+const ads=on=>app&&app.showAd(on);
 const WEB="https://aduranium-gif.github.io/Wishjoy/";
+const clean=(s,n=30)=>(s||"").trim().slice(0,n);
+let cur,i=0,gift,received=false,run=0;
+const HINT={christmas:"They light up the tree, one bulb at a time.",newyear:"They launch their own fireworks.",rose:"They water a bud until it blooms.",propose:"They get your question, and the No button runs away.",chocolate:"They unwrap chocolates with sweet notes inside.",teddy:"They squeeze the teddy to hear it talk.",promise:"They press and hold to seal your promise.",hug:"They press and hold to hug you back.",kiss:"They cover the screen in kisses.",valentine:"They open hearts to find your reasons."};
 // ---- animated scenes (original SVG art) ----
 const C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const HEART="M0 30C-60 -8 -42 -52 -18 -48C-7 -46 -2 -38 0 -32C2 -38 7 -46 18 -48C42 -52 60 -8 0 30Z";
@@ -139,59 +161,116 @@ valentine:()=>`${heart(160,180,2.7,"#ff1744","beat")}${heart(160,178,1.4,"#ff8a9
 };
 const FX={christmas:"❄",newyear:"🎊",rose:"🌹",propose:"💖",chocolate:"🍫",teddy:"🤎",promise:"✨",hug:"🧡",kiss:"💋",valentine:"❤️"};
 const UP=["propose","teddy","hug","kiss","valentine"];
-function animate(){
-  $("scene").innerHTML=S[cur[0]]();
-  $("fx").className=UP.includes(cur[0])?"up":"";
-  $("fx").innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*95}%;font-size:${12+Math.random()*16}px;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s">${FX[cur[0]]}</i>`).join("");
-}
-function reveal(){const c=$("card");c.classList.remove("open");void c.offsetWidth;c.classList.add("open")}
 
-const app=window.Android;
-const ads=on=>app&&app.showAd(on);
-let cur,i=0;
-const clean=s=>(s||"").trim().slice(0,30);
-function message(){
-  const t=clean($("to").value),f=clean($("from").value);
-  return (t?"Dear "+t+",\n":"")+cur[5][i]+(f?"\n\nWith love, "+f:"");
+// ---- music (generated; public-domain tunes) ----
+let ac,timer,muted=false;
+const TUNES={christmas:"E E E- E E E- E G C D E---",newyear:"G C- C C E D- C D E- C- C E G A---",love:"C E G c G E A c e c A E F A c A G B d B"};
+const F={C:262,D:294,E:330,F:349,G:392,A:440,B:494,c:523,d:587,e:659};
+function note(f,d=.6,v=.09){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function music(){
+  clearInterval(timer);
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
+  const seq=(TUNES[cur[0]]||TUNES.love).split(" ").flatMap(n=>[n[0],...Array(n.length-1).fill("")]);
+  let k=0;timer=setInterval(()=>{const n=seq[k++%seq.length];if(n)note(F[n])},320);
 }
-// Link that opens this wish in any browser. Names stay after the # and are not sent to the server.
-const link=()=>WEB+"#"+new URLSearchParams({o:cur[0],w:i,to:clean($("to").value),from:clean($("from").value)});
-const full=()=>"🎁 I made a wish for you! Tap to open:\n"+link();
-function draw(){$("text").textContent=message();$("em").textContent="🎁";$("card").style.background=cur[4]}
-function show(id,w){
-  cur=O.find(o=>o[0]===id); if(!cur)return;
-  i=(Number.isInteger(w)&&cur[5][w])?w:0;
-  $("home").hidden=true;$("wish").hidden=false;draw();animate();scrollTo(0,0);ads(true);
-  $("cover").hidden=false;$("card").classList.remove("open");
-  $("editor").hidden=false;$("make").hidden=true;$("back").hidden=false;
+const chime=k=>note([523,659,784,988,1175,1319][k%6],.5,.16);
+document.addEventListener("visibilitychange",()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+window.pauseSound=()=>ac&&ac.suspend();window.resumeSound=()=>ac&&ac.resume();
+
+// ---- journey ----
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function page(...kids){const s=$("screen");s.replaceChildren(...kids);s.style.animation="none";void s.offsetWidth;s.style.animation="";$("play").scrollTo(0,0)}
+function btn(text,fn,cls="btn main"){const b=el("button",cls,text);b.onclick=fn;return b}
+function pop(e,ch){const p=el("span","pop",ch);p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";$("play").append(p);setTimeout(()=>p.remove(),1200)}
+function svg(){const w=el("div","art");w.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 320 320">${S[cur[0]]()}</svg>`;return w}
+const later=(fn,ms)=>{const r=run;setTimeout(()=>{if(r===run)fn()},ms)};
+function sparkle(){const up=["propose","teddy","hug","kiss","valentine"];$("fx").className=up.includes(cur[0])?"up":"";
+  $("fx").innerHTML=Array.from({length:20},()=>`<i style="left:${Math.random()*95}%;font-size:${12+Math.random()*16}px;animation-duration:${5+Math.random()*6}s;animation-delay:${-Math.random()*10}s">${FX[cur[0]]}</i>`).join("")}
+
+function open(g){
+  gift=g;run++;$("play").hidden=false;$("play").style.background=`radial-gradient(circle at 50% 30%,${cur[4]},#160f1f 130%)`;
+  $("close").hidden=received;sparkle();ads(false);
+  const box=el("div","gift");box.innerHTML='<div class="box"></div><div class="top"></div><div class="bow">🎀</div>';
+  let opened=false;
+  const go=()=>{if(opened)return;opened=true;music();box.classList.add("go");chime(3);later(activity,900)};
+  box.onclick=go;
+  page(el("p","sub",g.from?g.from+" made this for you":"Someone made this for you"),el("h1","",g.to?g.to+", a surprise!":"A surprise for you!"),box,btn("Pull the bow 🎀",go));
 }
-O.forEach(o=>{
-  const b=document.createElement("button");b.className="tile";b.style.background=o[4];
-  b.innerHTML="<span>"+o[3]+"</span>"+o[1]+"<small>"+o[2]+"</small>";
-  b.onclick=()=>{$("to").value=$("from").value="";show(o[0],0)};$("grid").append(b);
-});
-$("back").onclick=()=>{$("wish").hidden=true;$("home").hidden=false;ads(false);history.replaceState(null,"",location.pathname)};
-$("next").onclick=()=>{i=(i+1)%cur[5].length;draw()};
-$("to").oninput=$("from").oninput=draw;
+function done(say){say.textContent="Yay! 🎉";chime(5);later(letter,1100)}
+
+// pick several things, each one says something
+function collect(title,icons,lines){
+  const say=el("p","say"),grid=el("div","pick");let n=0;
+  icons.forEach((ic,k)=>{const b=el("button","",ic[0]);b.onclick=e=>{if(b.classList.contains("on"))return;b.classList.add("on");b.textContent=ic[1];say.textContent=lines[k%lines.length];chime(n);pop(e,FX[cur[0]]);if(++n===icons.length)grid.after(btn("Open your letter 💌",letter))};grid.append(b)});
+  page(el("h2","",title),grid,say);
+}
+function tapMany(title,icon,goal,lines,grow){
+  const say=el("p","say"),big=el("button","big",icon),m=el("div","meter"),bar=el("i");m.append(bar);let n=0;
+  big.onclick=e=>{if(n>=goal)return;n++;bar.style.width=n/goal*100+"%";chime(n);pop(e,FX[cur[0]]);say.textContent=lines[(n-1)%lines.length];grow(big,n,goal);if(n===goal)later(()=>done(say),700)};
+  grow(big,0,goal);page(el("h2","",title),big,m,say);
+}
+function hold(title,icon,words){
+  const say=el("p","say","Press and hold"),big=el("button","big",icon),m=el("div","meter"),bar=el("i");m.append(bar);let p=0,t;
+  const stop=()=>{clearInterval(t);t=null;big.style.transform="";if(p<100){p=0;bar.style.width="0";say.textContent="Press and hold"}};
+  big.onpointerdown=e=>{e.preventDefault();if(t||p>=100)return;big.style.transform="scale(1.3)";t=setInterval(()=>{p+=4;bar.style.width=p+"%";say.textContent=words;if(p%20===0)chime(p/20);if(p>=100){clearInterval(t);done(say)}},100);const r=run;addEventListener("pointerup",()=>{if(r===run)stop()},{once:true})};
+  big.onpointercancel=stop;big.oncontextmenu=e=>e.preventDefault();
+  big.onkeydown=e=>{if(e.key==="Enter")done(say)};
+  page(el("h2","",title),big,m,say);
+}
+const ACT={
+  christmas:()=>collect("Light up the tree 🎄",Array(6).fill(["⚫","💡"]),["One light for joy","One for peace","One for good food","One for laughter","One for family","And one just for you ✨"]),
+  newyear:()=>tapMany("Launch your fireworks","🚀",6,["Health!","Happiness!","Adventure!","Success!","Love!","A brand new year!"],(b,n)=>{if(n)for(let k=0;k<6;k++)later(()=>pop({clientX:Math.random()*innerWidth,clientY:innerHeight*(.15+Math.random()*.5)},"🎆"),k*90)}),
+  rose:()=>tapMany("Water the bud to make it bloom","🌱",5,["A little water…","It's growing…","Look, a bud!","Almost there…","It bloomed for you 🌹"],(b,n)=>{b.textContent=["🌱","🌱","🌿","🌷","🥀","🌹"][n===4?3:n];b.style.transform=`scale(${.7+n*.12})`}),
+  chocolate:()=>collect("Unwrap every chocolate",Array(6).fill(["🎁","🍫"]),["You're sweet","Your smile melts me","You make days better","My favourite person","Softer than caramel","Better than any chocolate"]),
+  teddy:()=>tapMany("Squeeze the teddy","🧸",5,["Hello you!","That tickles!","I missed you","One more?","I love you this much 🤎"],(b,n)=>b.style.transform=n%2?"scale(1.15,.85)":"scale(1)"),
+  promise:()=>hold("Seal the promise","🤝","Sealing it…"),
+  hug:()=>hold("Hug back","🤗","Tighter… tighter…"),
+  kiss:()=>tapMany("Send kisses back","😘",7,["Mwah!","Another one!","So sweet","Don't stop","Blushing now","One more…","Sealed with love 💋"],()=>{}),
+  valentine:()=>collect("Open each heart",Array(6).fill(["🤍","❤️"]),["Your laugh","The way you care","How you listen","Your kindness","Our silly moments","Simply being you"]),
+  propose:()=>{
+    const say=el("p","say"),no=btn("No 🙈",null,"btn"),yes=btn("Yes! 💍",()=>{for(let k=0;k<14;k++)later(()=>pop({clientX:Math.random()*innerWidth,clientY:innerHeight*(.3+Math.random()*.5)},"💖"),k*80);done(say)});
+    let n=0;no.style.width="50%";no.style.transition="transform .25s";
+    no.onclick=no.onpointerenter=()=>{say.textContent=["Are you sure?","Think again 🥺","Nice try!","The other button is prettier"][n++%4];if(n<5)no.style.transform=`translate(${(Math.random()-.5)*160}px,${Math.random()*60}px)`;else no.hidden=true};
+    page(svg(),el("h2","",(gift.to?gift.to+", w":"W")+"ill you be mine?"),say,yes,no)}
+};
+function activity(){ACT[cur[0]]()}
+function letter(){
+  run++;const l=el("div","letter",(gift.to?"Dear "+gift.to+",\n\n":"")+gift.text+(gift.from?"\n\nWith love,\n"+gift.from:""));
+  const kids=[svg(),l,btn("↻ Play again",()=>open(gift),"btn")];
+  kids.push(received?btn("✨ Create your own surprise",home):btn("Done, now send it",closePlay));
+  page(...kids);ads(true);
+}
+
+// ---- screens ----
+function closePlay(){run++;clearInterval(timer);$("play").hidden=true;$("screen").replaceChildren();ads(!$("edit").hidden)}
+function home(){received=false;closePlay();$("edit").hidden=true;$("home").hidden=false;ads(false);history.replaceState(null,"",location.pathname);scrollTo(0,0)}
+function choose(id){cur=O.find(o=>o[0]===id);i=0;$("to").value=$("from").value="";$("msg").value=cur[5][0];$("title").textContent=cur[3]+" "+cur[1];$("hint").textContent=HINT[id];$("home").hidden=true;$("edit").hidden=false;scrollTo(0,0);ads(true)}
+const draft=()=>({to:clean($("to").value),from:clean($("from").value),text:clean($("msg").value,400)||cur[5][i]});
+function link(){
+  const d=draft(),q={o:cur[0],w:i,to:d.to,from:d.from};
+  if(d.text!==cur[5][i])q.m=d.text;
+  return WEB+"#"+new URLSearchParams(q);
+}
+const full=()=>"🎁 I made a surprise for you! Tap to open:\n"+link();
+O.forEach(o=>{const b=el("button","tile");b.style.background=`linear-gradient(160deg,${o[4]},#160f1f 160%)`;b.innerHTML=`<svg viewBox="0 0 320 320">${S[o[0]]()}</svg><b>${o[3]} ${o[1]}</b><small>${o[2]}</small>`;b.onclick=()=>choose(o[0]);$("grid").append(b)});
+$("back").onclick=home;$("close").onclick=closePlay;
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
+$("next").onclick=()=>{i=(i+1)%cur[5].length;$("msg").value=cur[5][i]};
+$("preview").onclick=()=>{received=false;open(draft())};
 $("wa").onclick=()=>app?app.whatsapp(full()):window.open("https://wa.me/?text="+encodeURIComponent(full()),"_blank");
 async function copy(){
-  try{if(app)app.copy(full());else await navigator.clipboard.writeText(full());$("copy").textContent="✅ Copied"}
-  catch(e){$("copy").textContent="Press and hold the card"}
-  setTimeout(()=>$("copy").textContent="📋 Copy",1500);
+  try{if(app)app.copy(link());else await navigator.clipboard.writeText(link());$("copy").textContent="✅ Copied"}
+  catch(e){prompt("Copy your link",link())}
+  setTimeout(()=>$("copy").textContent="🔗 Copy link",1500);
 }
 $("copy").onclick=copy;
 $("share").onclick=()=>app?app.share(full()):navigator.share?navigator.share({text:full()}).catch(()=>{}):copy();
-window.goBack=()=>{if($("wish").hidden)return false;$("back").click();return true};
-$("cover").onclick=()=>{$("cover").hidden=true;reveal()};
-$("scene").onclick=()=>{animate();reveal()};
-$("card").onpointermove=e=>{const r=$("card").getBoundingClientRect();$("card").style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*10}deg)`};
-$("card").onpointerleave=$("card").onpointerup=$("card").onpointercancel=()=>$("card").style.transform="";
-$("make").onclick=()=>{$("back").click();scrollTo(0,0)};
+window.goBack=()=>{if(!$("play").hidden){if(received)return false;closePlay();return true}if(!$("edit").hidden){home();return true}return false};
 function fromLink(){
-  const q=new URLSearchParams(location.hash.slice(1));
-  if(!O.some(o=>o[0]===q.get("o")))return;
-  $("to").value=clean(q.get("to"));$("from").value=clean(q.get("from"));show(q.get("o"),Number(q.get("w")));
-  $("editor").hidden=true;$("back").hidden=true;$("make").hidden=false;
+  const q=new URLSearchParams(location.hash.slice(1)),o=O.find(o=>o[0]===q.get("o"));
+  if(!o)return;
+  cur=o;i=o[5][+q.get("w")]?+q.get("w"):0;received=true;
+  open({to:clean(q.get("to")),from:clean(q.get("from")),text:clean(q.get("m"),400)||o[5][i]});
 }
 onhashchange=fromLink;fromLink();
 </script>
