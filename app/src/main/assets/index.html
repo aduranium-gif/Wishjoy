@@ -36,6 +36,8 @@ input,textarea{width:100%;font:inherit;padding:14px;border:1px solid #ffffff30;b
 .gift:after{content:"";position:absolute;left:88px;top:12px;bottom:0;width:24px;background:#ffd54f}
 .gift .bow{position:absolute;z-index:2;left:50px;top:-34px;font-size:80px;transition:.5s}
 .gift.go .top{transform:translateY(-90px) rotate(-18deg)}.gift.go .bow{transform:translateY(-140px) scale(1.6);opacity:0}
+#art{position:absolute;inset:0;z-index:3;background:#04060a}#art iframe,#art canvas{width:100%;height:100%;border:0;display:block}
+#art .btn{position:absolute;left:5%;bottom:16px;width:90%}#art small{position:absolute;right:12px;top:62px;opacity:.6;pointer-events:none}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
 .pick button{width:88px;height:88px;border-radius:50%;background:#ffffff26;font-size:42px;transition:.3s}
 .pick button.on{background:#fff;transform:scale(1.12);box-shadow:0 0 26px #ffe082}
@@ -188,7 +190,7 @@ function sparkle(){const up=["propose","teddy","hug","kiss","valentine"];$("fx")
   $("fx").innerHTML=Array.from({length:20},()=>`<i style="left:${Math.random()*95}%;font-size:${12+Math.random()*16}px;animation-duration:${5+Math.random()*6}s;animation-delay:${-Math.random()*10}s">${FX[cur[0]]}</i>`).join("")}
 
 function open(g){
-  gift=g;run++;$("play").hidden=false;$("play").style.background=`radial-gradient(circle at 50% 30%,${cur[4]},#160f1f 130%)`;
+  gift=g;run++;clearArt();$("play").hidden=false;$("play").style.background=`radial-gradient(circle at 50% 30%,${cur[4]},#160f1f 130%)`;
   $("close").hidden=received;sparkle();ads(false);
   const box=el("div","gift");box.innerHTML='<div class="box"></div><div class="top"></div><div class="bow">🎀</div>';
   let opened=false;
@@ -196,12 +198,12 @@ function open(g){
   box.onclick=go;
   page(el("p","sub",g.from?g.from+" made this for you":"Someone made this for you"),el("h1","",g.to?g.to+", a surprise!":"A surprise for you!"),box,btn("Pull the bow 🎀",go));
 }
-function done(say){say.textContent="Yay! 🎉";chime(5);later(letter,1100)}
+function done(say){say.textContent="Yay! 🎉";chime(5);later(reveal,1100)}
 
 // pick several things, each one says something
 function collect(title,icons,lines){
   const say=el("p","say"),grid=el("div","pick");let n=0;
-  icons.forEach((ic,k)=>{const b=el("button","",ic[0]);b.onclick=e=>{if(b.classList.contains("on"))return;b.classList.add("on");b.textContent=ic[1];say.textContent=lines[k%lines.length];chime(n);pop(e,FX[cur[0]]);if(++n===icons.length)grid.after(btn("Open your letter 💌",letter))};grid.append(b)});
+  icons.forEach((ic,k)=>{const b=el("button","",ic[0]);b.onclick=e=>{if(b.classList.contains("on"))return;b.classList.add("on");b.textContent=ic[1];say.textContent=lines[k%lines.length];chime(n);pop(e,FX[cur[0]]);if(++n===icons.length)grid.after(btn("See your surprise ✨",reveal))};grid.append(b)});
   page(el("h2","",title),grid,say);
 }
 function tapMany(title,icon,goal,lines,grow){
@@ -233,16 +235,48 @@ const ACT={
     no.onclick=no.onpointerenter=()=>{say.textContent=["Are you sure?","Think again 🥺","Nice try!","The other button is prettier"][n++%4];if(n<5)no.style.transform=`translate(${(Math.random()-.5)*160}px,${Math.random()*60}px)`;else no.hidden=true};
     page(svg(),el("h2","",(gift.to?gift.to+", w":"W")+"ill you be mine?"),say,yes,no)}
 };
+// Sentence art: a picture made entirely of words
+let anim;
+function clearArt(){cancelAnimationFrame(anim);const a=$("art");if(a)a.remove()}
+const WORDS={newyear:["Happy New Year","new joy"],propose:["Be mine","I choose you"],chocolate:["So sweet","Yum"],teddy:["Cuddles","Miss you"],promise:["I promise","Always"],hug:["Big hug","Hold me"],kiss:["Mwah","Kisses"],valentine:["I love you","Te amo","Je t'aime","प्यार"]};
+function wordArt(box){
+  const c=el("canvas"),x=c.getContext("2d"),r=devicePixelRatio||1,W=$("play").clientWidth,H=$("play").clientHeight;c.width=W*r;c.height=H*r;x.scale(r,r);box.append(c);
+  const img=new Image();
+  img.onload=()=>{
+    const o=document.createElement("canvas");o.width=o.height=320;const ox=o.getContext("2d");ox.drawImage(img,0,0,320,320);
+    const d=ox.getImageData(0,0,320,320).data,k=Math.min(W,H*.75)/320,left=(W-320*k)/2,top=(H-320*k)/2-30;
+    const words=[...WORDS[cur[0]],...(gift.to?[gift.to,gift.to]:[])],dots=[];
+    for(let py=4;py<320;py+=7)for(let px=4+(py%14?5:0);px<320;px+=18){const n=(py*320+px)*4;if(d[n+3]>100)dots.push({x:left+px*k,y:top+py*k,sx:Math.random()*W,sy:Math.random()*H,c:`rgb(${d[n]},${d[n+1]},${d[n+2]})`,w:words[Math.floor(Math.random()*words.length)],t:(320-py)/320*2+Math.random()})}
+    const t0=performance.now(),size=Math.max(7,8*k);
+    (function draw(now){
+      const t=(now-t0)/1000;x.clearRect(0,0,W,H);x.font=`700 ${size}px system-ui`;x.textAlign="center";
+      for(const p of dots){const q=Math.min(1,Math.max(0,(t-p.t)/1.5)),e=1-(1-q)**3;x.fillStyle=p.c;x.globalAlpha=.3+.7*e;
+        x.fillText(p.w,p.sx+(p.x-p.sx)*e+Math.sin(t*2+p.y/30)*2,p.sy+(p.y-p.sy)*e,17*k)}
+      anim=requestAnimationFrame(draw);
+    })(t0);
+  };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">${S[cur[0]]()}</svg>`);
+}
+function reveal(){
+  run++;clearArt();page();$("fx").innerHTML="";
+  const box=el("div");box.id="art";$("play").append(box);
+  const file={christmas:"tree.html#"+encodeURIComponent(gift.to),rose:"flower.html"}[cur[0]];
+  if(file){const f=el("iframe");f.src="art/"+file;f.title="Your surprise";box.append(f,el("small","","art by @arpita_techai"));
+    // the tree needs a 3D library from the internet; fall back to word art if it doesn't start
+    if(cur[0]==="christmas"){let ok=false;const got=e=>{if(e.source===f.contentWindow&&e.data==="art-ready")ok=true};addEventListener("message",got);
+      later(()=>{removeEventListener("message",got);if(!ok&&box.isConnected){box.querySelector("iframe").remove();box.querySelector("small").remove();WORDS.christmas=["Merry Christmas","Joy"];wordArt(box)}},12000)}}else wordArt(box);
+  box.append(btn("Read your letter 💌",()=>{sparkle();letter()}));
+}
 function activity(){ACT[cur[0]]()}
 function letter(){
-  run++;const l=el("div","letter",(gift.to?"Dear "+gift.to+",\n\n":"")+gift.text+(gift.from?"\n\nWith love,\n"+gift.from:""));
+  run++;clearArt();const l=el("div","letter",(gift.to?"Dear "+gift.to+",\n\n":"")+gift.text+(gift.from?"\n\nWith love,\n"+gift.from:""));
   const kids=[svg(),l,btn("↻ Play again",()=>open(gift),"btn")];
   kids.push(received?btn("✨ Create your own surprise",home):btn("Done, now send it",closePlay));
   page(...kids);ads(true);
 }
 
 // ---- screens ----
-function closePlay(){run++;clearInterval(timer);$("play").hidden=true;$("screen").replaceChildren();ads(!$("edit").hidden)}
+function closePlay(){run++;clearArt();clearInterval(timer);$("play").hidden=true;$("screen").replaceChildren();ads(!$("edit").hidden)}
 function home(){received=false;closePlay();$("edit").hidden=true;$("home").hidden=false;ads(false);history.replaceState(null,"",location.pathname);scrollTo(0,0)}
 function choose(id){cur=O.find(o=>o[0]===id);i=0;$("to").value=$("from").value="";$("msg").value=cur[5][0];$("title").textContent=cur[3]+" "+cur[1];$("hint").textContent=HINT[id];$("home").hidden=true;$("edit").hidden=false;scrollTo(0,0);ads(true)}
 const draft=()=>({to:clean($("to").value),from:clean($("from").value),text:clean($("msg").value,400)||cur[5][i]});

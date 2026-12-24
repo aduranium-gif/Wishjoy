@@ -11,3 +11,6 @@
 2. Change applicationId in app/build.gradle if you want your own (permanent once published).
 3. Android Studio: Build > Generate Signed App Bundle, then upload the .aab to Play Console.
 4. Add a privacy policy, and declare ads and the advertising ID in Play Console.
+
+## Credits
+Christmas tree and rose flower art: Arpita Tech AI (@arpita_techai), https://github.com/Argupta99/creative-code-reels
